@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Run npm build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Configure npmrc
+        uses: cristofarodp/actions/npm/configure@main
+        with:
+          npm-registry-scope: "@__OWNER__"
+          npm-registry-url: ${{ secrets.NPM_REGISTRY_URL }}
+          npm-registry-token: ${{ secrets.NPM_REGISTRY_TOKEN }}
+
+      - name: Get version
+        id: versions
+        uses: cristofarodp/actions/npm/get-versions@main
+        with:
+          set-branch-suffix: ${{ startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main' }}
+
+      - name: Set version
+        uses: cristofarodp/actions/npm/set-version@main
+        with:
+          version: ${{ steps.versions.outputs.current-version }}
+
+      - name: Run npm build
+        uses: cristofarodp/actions/npm/build@main
+        with:
+          enable-artifact-deployment: ${{ github.event_name == 'workflow_dispatch' }}
+          npm-registry-repo: ${{ secrets.NPM_REGISTRY_REPO }}

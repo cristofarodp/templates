@@ -1,0 +1,15 @@
+{
+  "name": "app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "globals": "^17.4.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  }
+}

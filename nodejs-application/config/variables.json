@@ -1,0 +1,8 @@
+{
+  "repository": [],
+  "environments": {
+    "production": [
+      "APPLICATION_NAME"
+    ]
+  }
+}

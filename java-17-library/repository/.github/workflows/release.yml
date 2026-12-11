@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch')
+    name: Publish Maven release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Amazon Corretto 17 and Maven
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "17"
+          cache: maven
+
+      - name: Configure maven settings.xml
+        uses: cristofarodp/actions/maven/configure@main
+        with:
+          maven-repo-url: ${{ secrets.MAVEN_REPO_URL }}
+          maven-repo-password: ${{ secrets.MAVEN_REPO_PASSWORD }}
+
+      - name: Determine release versions
+        id: versions
+        uses: cristofarodp/actions/maven/get-versions@main
+
+      - name: Set release version
+        uses: cristofarodp/actions/maven/set-version@main
+        with:
+          version: ${{ steps.versions.outputs.release-version }}
+
+      - name: Build, test, and publish Maven release
+        id: build
+        uses: cristofarodp/actions/maven/build@main
+        with:
+          enable-artifact-deployment: true
+
+      - name: Commit release version and tag
+        uses: cristofarodp/actions/github/release@main
+        with:
+          release-version: ${{ steps.versions.outputs.release-version }}
+          create-release: true
+          artifact-path: ${{ steps.build.outputs.artifact-path }}
+
+      - name: Set version to next development version
+        uses: cristofarodp/actions/maven/set-version@main
+        with:
+          version: ${{ steps.versions.outputs.next-version }}
+
+      - name: Commit next development version
+        uses: cristofarodp/actions/github/next-version@main
+        with:
+          next-version: ${{ steps.versions.outputs.next-version }}

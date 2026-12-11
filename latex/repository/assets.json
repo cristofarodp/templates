@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0-SNAPSHOT",
+  "name": "__REPOSITORY__",
+  "assets": [
+    {
+      "name": "document",
+      "language": "en",
+      "path": "document.pdf"
+    }
+  ]
+}

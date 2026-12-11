@@ -1,0 +1,42 @@
+
+\ProvidesPackage{theme}
+
+\RequirePackage[\doclang]{babel}
+\RequirePackage{fontspec,geometry,xcolor,graphicx,longtable,array,amssymb,tikz,eso-pic,fancyhdr,titlesec,hyperref}
+
+\geometry{left=56pt,right=56pt,top=66pt,bottom=60pt}
+\setmainfont{Liberation Serif}
+\setsansfont{DejaVu Sans}
+
+\definecolor{ink}{HTML}{000000}
+\definecolor{paper}{HTML}{FFFFFF}
+
+\RequirePackage{colortbl}
+
+\color{ink}
+\pagecolor{paper}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{6pt}
+\setlength{\headheight}{14pt}
+\renewcommand{\arraystretch}{1.25}
+
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+
+\titleformat{\section}{\color{ink}\LARGE\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\color{ink}\sffamily\small\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+
+
+\AddToHook{cmd/tableofcontents/before}{%
+    \begingroup
+    \setlength{\parskip}{0pt}%
+    \small
+}
+
+\AddToHook{cmd/tableofcontents/after}{%
+    \endgroup
+}

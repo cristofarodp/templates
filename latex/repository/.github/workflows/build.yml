@@ -1,0 +1,37 @@
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Run LaTeX build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compile documents
+        uses: cristofarodp/actions/latex/compile@main
+        with:
+          output-path: output
+          additional-dependencies: ''
+
+      - name: Upload compiled documents
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-pr-${{ github.event.pull_request.number }}
+          path: output/
+          retention-days: 14
+          if-no-files-found: error

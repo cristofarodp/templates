@@ -1,0 +1,69 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Deployment environment
+        type: environment
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build image and deploy to Fly.io
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+    steps:
+      - name: Check out main pom.xml
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: pom.xml
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Amazon Corretto 17 and Maven
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "17"
+          cache: maven
+
+      - name: Configure maven settings.xml
+        uses: cristofarodp/actions/maven/configure@main
+        with:
+          maven-repo-url: ${{ secrets.MAVEN_REPO_URL }}
+          maven-repo-password: ${{ secrets.MAVEN_REPO_PASSWORD }}
+
+      - name: Set branch version
+        id: version
+        uses: cristofarodp/actions/maven/set-version@main
+        with:
+          set-branch-snapshot: ${{ startsWith(github.ref, 'refs/heads') }}
+
+      - name: Download Maven artifact
+        id: download-artifact
+        uses: cristofarodp/actions/maven/download@main
+        with:
+          artifact: __OWNER__:__REPOSITORY__
+          version: ${{ steps.version.outputs.new-version }}
+          output-directory: ./build
+
+      - name: Build Fly.io image
+        uses: cristofarodp/actions/fly/build-spring-boot@main
+        with:
+          application-name: ${{ vars.APPLICATION_NAME }}
+          java-version: "17"
+          artifact-path: ${{ steps.download-artifact.outputs.artifact-path }}
+          deploy-version: ${{ steps.version.outputs.new-version }}
+
+      - name: Deploy to Fly.io
+        uses: cristofarodp/actions/fly/deploy@main
+        with:
+          application-name: ${{ vars.APPLICATION_NAME }}
+          deploy-version: ${{ steps.version.outputs.new-version }}

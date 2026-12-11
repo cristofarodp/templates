@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch')
+    name: Publish npm release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Configure npmrc
+        uses: cristofarodp/actions/npm/configure@main
+        with:
+          npm-registry-scope: "@__OWNER__"
+          npm-registry-url: ${{ secrets.NPM_REGISTRY_URL }}
+          npm-registry-token: ${{ secrets.NPM_REGISTRY_TOKEN }}
+
+      - name: Determine release versions
+        id: versions
+        uses: cristofarodp/actions/npm/get-versions@main
+
+      - name: Set release version
+        uses: cristofarodp/actions/npm/set-version@main
+        with:
+          version: ${{ steps.versions.outputs.release-version }}
+
+      - name: Build, test, and publish npm release
+        id: build
+        uses: cristofarodp/actions/npm/build@main
+        with:
+          enable-artifact-deployment: true
+          npm-registry-repo: ${{ secrets.NPM_REGISTRY_REPO }}
+
+      - name: Commit release version and tag
+        uses: cristofarodp/actions/github/release@main
+        with:
+          release-version: ${{ steps.versions.outputs.release-version }}
+          create-release: true
+          artifact-path: ${{ steps.build.outputs.artifact-path }}
+
+      - name: Set version to next development version
+        uses: cristofarodp/actions/npm/set-version@main
+        with:
+          version: ${{ steps.versions.outputs.next-version }}
+
+      - name: Commit next development version
+        uses: cristofarodp/actions/github/next-version@main
+        with:
+          next-version: ${{ steps.versions.outputs.next-version }}

@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Run maven build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Amazon Corretto 17 and Maven
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "17"
+          cache: maven
+
+      - name: Configure maven settings.xml
+        uses: cristofarodp/actions/maven/configure@main
+        with:
+          maven-repo-url: ${{ secrets.MAVEN_REPO_URL }}
+          maven-repo-password: ${{ secrets.MAVEN_REPO_PASSWORD }}
+
+      - name: Set branch version
+        if: startsWith(github.ref, 'refs/heads/')
+        uses: cristofarodp/actions/maven/set-version@main
+        with:
+          set-branch-snapshot: true
+
+      - name: Run Maven build
+        uses: cristofarodp/actions/maven/build@main
+        with:
+          enable-artifact-deployment: ${{ startsWith(github.ref, 'refs/heads') }}

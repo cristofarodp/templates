@@ -1,0 +1,21 @@
+{
+  "name": "@__OWNER__/__REPOSITORY__",
+  "version": "1.0.0-SNAPSHOT",
+  "type": "module",
+  "keywords": [],
+  "author": "",
+  "license": "",
+  "description": "",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "prepack": "npm run format:check && npm test"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}
