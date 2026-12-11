@@ -52,6 +52,7 @@ jobs:
         uses: cristofarodp/actions/maven/build@main
         with:
           enable-artifact-deployment: true
+          maven-repo-url: ${{ secrets.MAVEN_REPO_URL }}
 
       - name: Commit release version and tag
         uses: cristofarodp/actions/github/release@main

@@ -44,3 +44,4 @@ jobs:
         uses: cristofarodp/actions/maven/build@main
         with:
           enable-artifact-deployment: ${{ startsWith(github.ref, 'refs/heads') }}
+          maven-repo-url: ${{ secrets.MAVEN_REPO_URL }}
